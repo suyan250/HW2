@@ -21,6 +21,8 @@ def same_seeds(seed):
     torch.backends.cudnn.deterministic = True
 torch.backends.cudnn.benchmark = False      # 禁用CuDNN自动优化（确保确定性）
 torch.backends.cudnn.deterministic = True   # 启用CuDNN确定性模式
+# torch.manual_seed(seed) 用于设置 PyTorch 默认的 CPU 随机数生成器的种子值。
+# 设置种子后，PyTorch 中所有基于 CPU 的随机操作（比如张量初始化、Dropout、数据打乱、模型参数初始化等）都会变得确定（即每次运行结果相同）。
 
 def load_feat(path):
     feat=torch.load(path)
@@ -55,8 +57,8 @@ def concat_feat(x,concat_n):
     x=x.view(seq_len,concat_n,feature_dim).permute(1,0,2)
     mid=(concat_n//2)
     for r_idx in range(1,mid+1):
-        x[mid+r_idx,:]=shift(x[mid+r_idx],r_idx)
-        x[mid-r_idx,:]=shift(x[mid-r_idx],-r_idx)
+        x[mid+r_idx,:]=shift(x[mid+r_idx],r_idx)#向右平移r_idx
+        x[mid-r_idx,:]=shift(x[mid-r_idx],-r_idx)#向左平移r_idx
     x=x.permute(1,0,2).view(seq_len,feature_dim*concat_n)
     return x
 
